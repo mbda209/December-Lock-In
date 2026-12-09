@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly Plan</title>
+<meta name="claude:search" content="A personal weekly schedule checklist. Shows time blocks for each day of the week (work days Wednesday to Sunday, days off Monday and Tuesday) covering calisthenics, job applications, soccer analytics study and Japanese practice. Tick blocks off as you finish them; each has a 10-minute minimum version. Timeline layout built for tablets.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#121826;--mute:#5d6678;--line:#d9dee7;--acc:#2b4de0;--accbg:#e4e9fc;--min:#8a5a00;--minbg:#fdf0d5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131a;--card:#1a1f2b;--ink:#e8ebf2;--mute:#99a2b5;--line:#2c3342;--acc:#8aa0ff;--accbg:#232b4d;--min:#f0c060;--minbg:#3a2f14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131a;--card:#1a1f2b;--ink:#e8ebf2;--mute:#99a2b5;--line:#2c3342;--acc:#8aa0ff;--accbg:#232b4d;--min:#f0c060;--minbg:#3a2f14;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tab{flex:1 0 auto;min-width:56px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:center;cursor:pointer}
+.tab small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.tab[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab[aria-selected="true"] small{color:#e9edff}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.cnt{color:var(--mute);font-size:14px;margin:0 0 14px}
+.list{border-left:2px solid var(--line);margin-left:44px}
+.row{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 16px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.row .t{position:absolute;left:-84px;width:70px;text-align:right;top:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.row.chk{cursor:pointer}
+.box{flex:0 0 26px;height:26px;border:2px solid var(--mute);border-radius:7px;margin-top:1px;display:grid;place-items:center;color:transparent;font-weight:700}
+.row.done .box{background:var(--acc);border-color:var(--acc);color:#fff}
+.row.done .n{text-decoration:line-through;color:var(--mute)}
+.row.plain{background:transparent;border-style:dashed}
+.n{font-weight:600}
+.len{color:var(--mute);font-weight:400}
+.min{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;background:var(--minbg);color:var(--min);font-size:13px}
+.rules{margin-top:22px;padding:14px 16px;border-radius:10px;background:var(--accbg)}
+.rules p{margin:0 0 6px;font-size:14px}.rules p:last-child{margin:0}
+.rules b{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Weekly plan</h1>
+<p class="sub">Same blocks, same times. Each block has a 10-minute minimum for bad days.</p>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="bar"><i id="fill"></i></div>
+<p class="cnt" id="cnt"></p>
+<div class="list" id="list"></div>
+<div class="rules">
+<p><b>Minimum counts.</b> A tired day still gets the short version, never a skip.</p>
+<p><b>Out late the night before?</b> Wake up an hour later and do only the minimums.</p>
+<p><b>Do not re-plan the day.</b> Open this page and do the next unchecked block.</p>
+</div>
+</main>
+<script>
+var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var SHORT=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function plan(d){
+  if(d===1)return[
+    {id:"wake",t:"7:00",n:"Wake up, hygiene",m:"Out of bed, wash face"},
+    {id:"cal",t:"7:30",n:"Calisthenics",len:"30 min",m:"10 min, any moves"},
+    {id:"job",t:"9:00",n:"Job block: resume rewrite, then applications",len:"2.5 hrs",m:"1 application or 10 min on resume"},
+    {t:"12:00",n:"Lunch and break"},
+    {id:"soc",t:"1:00",n:"Soccer analytics",len:"1 hr",m:"15 min"},
+    {id:"jp",t:"Evening",n:"Japanese",len:"20 min",m:"One short lesson"}];
+  if(d===2)return[
+    {id:"wake",t:"7:00",n:"Wake up, hygiene",m:"Out of bed, wash face"},
+    {id:"soc",t:"8:00",n:"Soccer analytics or project work",len:"2 hrs",m:"15 min"},
+    {id:"rest",t:"10:30",n:"Walk or stretch (rest day for strength)",len:"15 min",m:"5 min stretch"},
+    {id:"job",t:"1:00",n:"Job block: applications",len:"1 hr",m:"1 application"},
+    {id:"jp",t:"Evening",n:"Japanese",len:"20 min",m:"One short lesson"}];
+  var cal=(d===3||d===5||d===0);
+  var eve=(d===5||d===6||d===0);
+  return[
+    {id:"wake",t:"6:00",n:"Wake up, hygiene",m:"Out of bed, wash face"},
+    cal?{id:"cal",t:"6:25",n:"Calisthenics",len:"30 min",m:"10 min, any moves"}:{id:"rest",t:"6:25",n:"Rest day: stretch or walk",len:"10 min",m:"5 min stretch"},
+    {id:"job",t:"7:00",n:"Job block: resume, then applications",len:"45 min",m:"1 application or 10 min on resume"},
+    {t:"7:45",n:"Breakfast, get ready"},
+    {id:"soc",t:"8:15",n:"Soccer analytics",len:"75 min",m:"15 min"},
+    {t:"10:00",n:"Leave for work"},
+    {id:"jp",t:"Commute",n:"Japanese audio, both ways",len:"about 1 hr",m:"One direction only"},
+    eve?{t:"7:30 PM",n:"Open: friends or rest"}:{id:"eve",t:"7:30 PM",n:"Optional: Japanese or soccer review",len:"20 min",m:"Skip is fine"}
+  ];
+}
+var today=new Date(),sel=today.getDay(),todayKey=today.getFullYear()+"-"+(today.getMonth()+1)+"-"+today.getDate();
+var state={date:todayKey,checks:{}};
+try{var raw=localStorage.getItem("weeklyPlanState");if(raw){var p=JSON.parse(raw);if(p&&p.date===todayKey)state=p;}}catch(e){}
+function save(){try{localStorage.setItem("weeklyPlanState",JSON.stringify(state));}catch(e){}}
+function renderTabs(){
+  var el=document.getElementById("tabs");el.innerHTML="";
+  [3,4,5,6,0,1,2].forEach(function(d){
+    var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",d===sel?"true":"false");
+    b.innerHTML=DAYS[d]+"<small>"+((d===1||d===2)?"off":(d===today.getDay()?"today":"work"))+"</small>";
+    if(d===today.getDay()&&d!==1&&d!==2)b.querySelector("small").textContent="today";
+    if(d===today.getDay()&&(d===1||d===2))b.querySelector("small").textContent="off, today";
+    b.onclick=function(){sel=d;render();};
+    el.appendChild(b);
+  });
+}
+function render(){
+  renderTabs();
+  var blocks=plan(sel),list=document.getElementById("list");list.innerHTML="";
+  var isToday=sel===today.getDay(),total=0,done=0;
+  blocks.forEach(function(b){
+    var r=document.createElement("div"),k=sel+":"+b.id;
+    r.className="row";
+    var t=document.createElement("div");t.className="t";t.textContent=b.t;r.appendChild(t);
+    if(b.id){
+      total++;var on=!!state.checks[k];if(on&&isToday)done++;
+      r.className+=" chk"+(on&&isToday?" done":"");
+      var bx=document.createElement("div");bx.className="box";bx.textContent="\u2713";r.appendChild(bx);
+      if(isToday){r.onclick=function(){if(state.checks[k])delete state.checks[k];else state.checks[k]=1;save();render();};}
+      else{r.style.cursor="default";}
+    }else{r.className+=" plain";}
+    var body=document.createElement("div");
+    var n=document.createElement("div");n.className="n";n.textContent=b.n;
+    if(b.len){var s=document.createElement("span");s.className="len";s.textContent=" \u00b7 "+b.len;n.appendChild(s);}
+    body.appendChild(n);
+    if(b.m){var m=document.createElement("span");m.className="min";m.textContent="Minimum: "+b.m;body.appendChild(m);}
+    r.appendChild(body);list.appendChild(r);
+  });
+  document.getElementById("fill").style.width=(isToday&&total?(done/total*100):0)+"%";
+  document.getElementById("cnt").textContent=isToday?(done+" of "+total+" blocks done today"):("Viewing "+SHORT[sel]+". Check-offs work on today\u2019s tab.");
+}
+render();
+</script>
+</body>
+</html>
